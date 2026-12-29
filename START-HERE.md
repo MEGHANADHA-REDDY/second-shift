@@ -21,7 +21,13 @@ Install Node 24 or newer, Google Chrome and Python. Set CHROME_PATH if Chrome is
     cd ..
     python browser_test.py
 
-The browser test serves all three sites at 18730–18732, runs headless Chrome and saves four PNGs to materials. Playwright creates the folder on demand. No sign-in or model key is needed. The only model test uses a synthetic key and intercepted endpoint.
+The browser test serves all three sites at 18730–18732, runs headless Chrome and saves four PNGs to materials. Set CAPTURE=0 to skip screenshots. Playwright creates the folder on demand. The dispatcher and briefing tests use synthetic keys and intercepted endpoints.
+
+For the official Stage 1 check, clone the [organizers' repository](https://github.com/cognizant-ai-labs/agentic-web) and run the following command from that repository after publishing the planner.
+
+    node conformance/check_site.mjs https://secondshift-rescue.pages.dev/
+
+See the [checker documentation](https://github.com/cognizant-ai-labs/agentic-web/tree/main/conformance) for local previews and provider testing. Without CONFORMANCE_OPENAI_API_KEY the scripted model test runs and the real provider request is skipped. Never put a key in the deployment files.
 
 ## Release three HTTPS sites
 

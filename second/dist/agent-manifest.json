@@ -8,7 +8,8 @@
   ],
   "llm_router": {
     "base_url": "local",
-    "model": "bounded-route-search"
+    "model": "bounded-route-search",
+    "byok_router": "https://api.openai.com/v1"
   },
   "allowed_peers": [
     "https://willow-pantry-demo.congenialacorn32.chatgpt.site",
@@ -16,7 +17,8 @@
   ],
   "actions": {
     "version": 1,
-    "module": "actions.js"
+    "module": "actions.js",
+    "agentTools": ["route_status"]
   },
   "deployment": {
     "mode": "static"

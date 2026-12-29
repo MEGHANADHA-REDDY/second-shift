@@ -30,7 +30,7 @@
           "additionalProperties": false
         }
       },
-      "instructions": "Plan a time feasible donation route using intake limits and travel minutes. If packs remain, ask recovery whether an earlier departure improves the match.",
+      "instructions": "Plan a time feasible donation route using intake limits and travel minutes. If packs remain, ask recovery whether an earlier departure improves the match. For visitor questions, call website_route_status first. Explain the current simulated plan using those facts. A null earlier departure means leaving sooner cannot increase the match. Do not invent offers, contact receivers, claim to book deliveries or change the plan. Suggest edits the visitor can try in the planner.",
       "tools": [
         "intake",
         "navigator",
@@ -48,7 +48,7 @@
           "additionalProperties": false
         }
       },
-      "instructions": "Read the enabled sites. For each linked receiver in scope request an offer for the donation quantity. Return only verified limits and enabled local sites.",
+      "instructions": "Read the enabled sites. During planning request an offer from each approved linked receiver. When answering a visitor, only read website_route_status and report the existing route. Do not request new offers.",
       "tools": [
         "willow",
         "eastside"
@@ -62,7 +62,7 @@
           "type": "object",
           "properties": {
             "stops": {
-              "type": "array"
+              "type": "array", "items": {"type": "object"}
             }
           },
           "required": [
@@ -82,7 +82,7 @@
           "type": "object",
           "properties": {
             "stops": {
-              "type": "array"
+              "type": "array", "items": {"type": "object"}
             }
           },
           "required": [

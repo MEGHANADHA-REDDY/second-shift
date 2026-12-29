@@ -18,6 +18,12 @@ Second Shift is a food rescue simulation for the Open Agentic Web Challenge. A b
 4. Restore Willow to **36 packs** and set departure to **5:55 PM**. Select **Try 5:48 PM** to see how an earlier departure restores the full match.
 5. Expand **Execution trace** to inspect the calls and download the route evidence as JSON.
 
+## Ask about the route
+
+In **Ask the dispatcher**, enter your own OpenAI API key and ask “Would leaving earlier help?” The dispatcher can call `website_route_status` to read the displayed simulation. Each question starts a separate session. A new plan clears the answer. Use **Clear key** when finished.
+
+Sending a question shares agent instructions, the question and selected route facts with OpenAI and can incur charges. The optional dispatcher cannot book deliveries or request new offers. The route solver, receiver demo and evidence export work without a key.
+
 Each embedded receiver has its own session. Changing a separate tab has no effect on the planner.
 
 ## How the agents work
@@ -52,4 +58,4 @@ The sample sites, travel times and capacities are fictional. An acknowledgment r
 
 ## License
 
-[Apache-2.0](LICENSE). The bundled [nsDeploy](https://github.com/cognizant-ai-lab/nsdeploy) runtime retains its [license](second/dist/engine/LICENSE.txt). The local change exports its existing Session class for approved receiver graphs.
+[Apache-2.0](LICENSE). The bundled [nsDeploy](https://github.com/cognizant-ai-lab/nsdeploy) runtime retains its [license](second/dist/engine/LICENSE.txt). Local changes expose Session for approved receiver graphs, enable listed read-only website tools and block credentialed redirects.

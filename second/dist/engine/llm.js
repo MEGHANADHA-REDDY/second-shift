@@ -121,6 +121,10 @@ export class LlmClient {
       }
       const resp = await fetch(`${this.baseUrl}/chat/completions`, {
         method: "POST",
+        // Second Shift modification: never follow a redirect with visitor data.
+        redirect: "error",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
         headers,
         body: JSON.stringify(body),
         signal,

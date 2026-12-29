@@ -107,11 +107,28 @@
       </section>
     </div>
     <details hidden id="proof"></details>
+    <section id="dispatcher" aria-labelledby="ask-title">
+      <form id="ask" autocomplete="off">
+        <div class="tag">OPTIONAL · READ ONLY</div>
+        <h2 id="ask-title">Ask the dispatcher</h2>
+        <p>Planning is free and runs locally. Send a question to share it, the agent instructions and simulated route details with OpenAI. Your key goes only to api.openai.com and stays in this tab until cleared. Provider charges may apply.</p>
+        <div class="fields">
+          <label>OpenAI API key<input id="ask-key" data-agent-check="key" type="password" autocomplete="off" required placeholder="Enter your key" /></label>
+          <label>Model<input id="ask-model" required value="gpt-5.4-mini" maxlength="100" /></label>
+        </div>
+        <label>Route question<input id="question" data-agent-check="input" required maxlength="2000" placeholder="Why did we split the delivery?" /></label>
+        <div class="row">
+          <button id="send" data-agent-check="send" type="submit">Send question</button>
+          <button id="clear-key" type="button" class="outline">Clear key</button>
+        </div>
+        <div id="reply" role="status" aria-live="polite"></div>
+      </form>
+    </section>
     <section id="impact">
 <div><div class="tag">SIMULATED IMPACT</div><h2 id="gain">Comparing routes…</h2><p id="comparison"></p><div id="bars"></div></div>
 <div><div class="tag">WHY NEW YORK CITY?</div><p>In 2023, 24.3% of Bronx residents experienced food insecurity, compared with 17.5% citywide.</p><a target="_blank" rel="noopener noreferrer" href="https://www.nyc.gov/assets/foodpolicy/downloads/pdf/SettingtheTable_ResearchAgenda.pdf#page=5">NYC food policy research ↗</a><em>Bronx-inspired simulation. Sites and trip times are fictional.</em></div>
 </section>
-<details id="audit"><summary>Decision log &amp; data sharing</summary><p>Session only. Selected live receivers get pack counts. Optional briefing requests go separately to your chosen router.</p><button id="diagnose" class="outline">Run local checks</button><pre id="checks" role="status"></pre><pre id="history"></pre><a href="sdk.html">Use the receiver SDK ↗</a></details>
+<details id="audit"><summary>Decision log &amp; data sharing</summary><p>Session only. Selected live receivers get pack counts. Optional dispatcher questions go to OpenAI. Driver briefing requests go separately to your chosen router.</p><button id="diagnose" class="outline">Run local checks</button><pre id="checks" role="status"></pre><pre id="history"></pre><a href="sdk.html">Use the receiver SDK ↗</a></details>
 <footer>
       Illustrative locations &amp; travel times · No deliveries booked
       <a href="source.zip">Open source ↓</a>

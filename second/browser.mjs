@@ -12,7 +12,7 @@ const agreed = () => page.locator("#sync").filter({hasText:"Agreed"}).waitFor();
 const matched = total => page.locator("#report").filter({hasText:total+" / 60"}).waitFor();
 const shot = async name => {
   await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
-  if (!host.startsWith("http://127.0.0.1:") && !process.env.CAPTURE) return;
+  if (process.env.CAPTURE === "0" || (!host.startsWith("http://127.0.0.1:") && !process.env.CAPTURE)) return;
   await page.screenshot({path:"../materials/"+name+".png",fullPage:true});
 };
 try {
@@ -108,6 +108,48 @@ try {
  assert.equal(providerCalls,1);
  assert.equal(await page.inputValue("#key"),"");
  await page.click("#closeBtn");
+ // Stream a provider tool call into the actual dispatcher, then check that
+ // it read the seven-pack simulation and returned only the approved facts.
+ {
+   const calls = [];
+   const endpoint = "https://api.openai.com/v1/chat/completions";
+   await page.route("https://api.openai.com/**", async route => {
+     const req = route.request();
+     calls.push(req);
+     const tool = {index:0, id:"call_1", type:"function", function:{name:"website_route_status",arguments:"{}"}};
+     const first = calls.length === 1;
+     const delta = first ? {tool_calls:[tool]} : {content:"<b>Seven packs</b>"};
+     const chunk = {model:"test",choices:[{delta,finish_reason:first ? "tool_calls" : "stop"}]};
+     await route.fulfill({contentType:"text/event-stream",headers:{"Access-Control-Allow-Origin":host},
+       body:"data: "+JSON.stringify(chunk)+"\n\ndata: [DONE]\n\n"});
+   });
+   await page.fill("#ask-key","dispatcher-sentinel");
+   await page.fill("#question","How many packs are assigned?");
+   await page.click("#send");
+   await page.locator("#reply").filter({hasText:"Seven packs"}).waitFor();
+   assert.equal(await page.locator("#reply b").count(),0);
+   assert.equal(calls.length,2);
+   for (const req of calls) {
+     assert.equal(req.url(),endpoint);
+     assert.equal(req.headers().authorization,"Bearer dispatcher-sentinel");
+     assert(!req.postData().includes("dispatcher-sentinel"));
+     assert.equal(req.postDataJSON().model,await page.inputValue("#ask-model"));
+   }
+   const tools = calls[0].postDataJSON().tools.map(t=>t.function.name);
+   assert(tools.includes("website_route_status") && !tools.includes("website_snapshot"));
+   const message = calls[1].postDataJSON().messages.at(-1);
+   assert.equal(message.tool_call_id,"call_1");
+   const facts = JSON.parse(message.content);
+   assert.equal(facts.assigned,7);
+   assert.equal(facts.remaining,0);
+   assert(!facts.evidence && !facts.log && !facts.privateContext);
+   await page.click("#clear-key");
+   assert.equal(await page.inputValue("#ask-key"),"");
+   assert.equal(await page.innerText("#reply"),"");
+   assert(!await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]).includes("dispatcher-sentinel")));
+   assert(requests.filter(r=>r.url()!==endpoint).every(r=>!JSON.stringify(r.headers()).includes("dispatcher-sentinel")));
+   console.log("PASS Chrome: dispatcher read current route, streamed tool response, isolated and cleared key");
+ }
  const failedOrigin = result.evidence.peers.find(p=>p.network==="kitchen").origin;
  await page.route(failedOrigin+"/kitchen.json",route=>route.abort());
  await page.click("#live");

@@ -459,3 +459,11 @@ pre {
 #proof {margin-top:18px; padding:18px 24px; border:1px solid #cad6c5; background:#fff; border-radius:16px; overflow-wrap:anywhere}
 #proof p {font:14px/1.55 monospace}
 #slot {font:inherit; color:inherit; padding:8px; border-radius:8px}
+#dispatcher { margin: 20px 0 }
+#ask h2 { margin: 8px 0 }
+#ask p { max-width: 85ch; line-height: 1.5 }
+#ask .fields { margin-bottom: 16px }
+#ask .row { margin-top: 16px; flex-wrap: wrap; justify-content: flex-start; gap: 12px }
+#reply { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5 }
+#reply:not(:empty) { margin-top: 18px; padding: 16px; background: #f0f6ec; border-radius: 12px }
+@media (max-width: 520px) { #ask .fields { flex-direction: column } }

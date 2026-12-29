@@ -9,7 +9,7 @@
 // identically regardless of which loop drives it. The engine selects via ctx.useLangGraph.
 
 import { ChatMessageType, filterSlyData, allowedDownstreamSly, parseExternalAgent } from "./kernel.js";
-import { actionContext, proposalRefs } from "./actions.js";
+import { actionContext, proposalRefs, validateData } from "./actions.js";
 import { parseAgentResponse, agentPresentationContext } from "./cruse.js";
 import { applyPendingSteering, runInterruptibleModelCall } from "./turn-control.js";
 import { assertModelForRouter, effectiveModel } from "./model.js";
@@ -136,6 +136,18 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
   const { network } = ctx;
   const toolByName = new Map();
   const toolSchemas = [];
+  // Second Shift modification: expose explicitly published local reads only.
+  // A remote network can never use the host's action registry.
+  if (ctx.isTop && ctx.actions) {
+    const scope = {base: ctx.baseOrigin, network: network.name};
+    for (const action of ctx.actions.catalog(scope)) {
+      if (action.effect !== "read" || action.availability !== "local-only" ||
+          !ctx.manifest?.actions?.agentTools?.includes(action.name)) continue;
+      const name = "website_" + action.name;
+      toolByName.set(name, {kind: "website", ref: action.ref});
+      toolSchemas.push(schemaFor(name, {description: action.description, parameters: action.inputSchema}));
+    }
+  }
   for (const ref of spec.tools || []) {
     const c = network.classifyTool(ref);
     if (c.kind === "missing") continue;
@@ -295,6 +307,15 @@ export async function executeToolCalls(ctx, calls, parentSpan, chain, { maxConcu
 
 export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
   const { trace } = ctx;
+
+  if (entry.kind === "website") {
+    const action = ctx.actions.entries.get(entry.ref);
+    if (!ctx.isTop || !ctx.allowedActionRefs.has(entry.ref) || action?.effect !== "read" ||
+        action.availability !== "local-only" || !ctx.manifest.actions.agentTools.includes(action.name))
+      throw new Error("Website read unavailable");
+    validateData(action.inputSchema, args);
+    return action.execute(args);
+  }
 
   if (entry.kind === "agent") {
     return runAgent(ctx, entry.ref, argsToText(args), parentSpan, chain);

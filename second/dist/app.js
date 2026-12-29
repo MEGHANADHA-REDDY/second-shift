@@ -8,6 +8,9 @@ import {
   record,
 } from "./live.js";
 import { start, sites, plan, peer, brief, read } from "./runtime.js";
+import { setPlan } from "./actions.js";
+import { initDispatcher } from "./dispatcher.js";
+const cancelQuestion = initDispatcher();
 const $ = (id) => document.getElementById(id),
   time = (m) =>
     (Math.floor(m / 60) % 12 || 12) +
@@ -50,6 +53,8 @@ function draw(r) {
     `<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 660 333" role="img" aria-label="Schematic delivery route"><rect width="660" height="333" fill="#fffdf5"/><g transform="rotate(-12 330 160)">${roads}</g><path d="M-25 311Q190 334 238 165T426 -18" fill="none" stroke="#a7d5dd" stroke-width="38"/><path d="M0 120L660 265M0 230L660 77" stroke="#fffdf8" stroke-width="12"/><g fill="none" stroke-linejoin="round"><path d="${line}" stroke="white" stroke-width="11"/><path d="${line}" stroke="#17634d" stroke-width="6"/></g><g text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold">${pins}</g></svg>`;
 }
 function pendingPlan() {
+  cancelQuestion();
+  setPlan(null);
   $("proof").hidden = true;
   $("proof").replaceChildren();
   $("gain").textContent = "Checking capacity…";
@@ -76,6 +81,7 @@ async function run() {
     if (rev !== revision) return;
     if (active()) allocate(r);
     impact(r);
+    setPlan(r);
     const proof = $("proof");
     proof.hidden = false;
     const title = document.createElement("summary");
@@ -193,6 +199,7 @@ async function run() {
       };
   } catch (e) {
     if (rev !== revision) return;
+    setPlan(null);
     if (active()) $("sync").textContent = "Plan paused · No verified allocation";
     $("gain").textContent = "Plan paused";
     $("comparison").textContent = "";
