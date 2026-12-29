@@ -1,0 +1,14 @@
+__pycache__/
+node_modules/
+.openai/
+deploy/
+release/
+*.tmp
+*.zip
+.env
+.env.*
+/materials/
+/setup/
+/second/Submission.md
+/second/worker.py
+/willow/worker.py

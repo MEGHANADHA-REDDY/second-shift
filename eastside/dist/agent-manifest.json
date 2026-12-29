@@ -1,0 +1,17 @@
+{
+  "networks": [
+    {
+      "name": "kitchen",
+      "front_man": "steward",
+      "hocon": "kitchen.json"
+    }
+  ],
+  "llm_router": {
+    "base_url": "local",
+    "model": "capacity"
+  },
+  "allowed_peers": [],
+  "deployment": {
+    "mode": "static"
+  }
+}

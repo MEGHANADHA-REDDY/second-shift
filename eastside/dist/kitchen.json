@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "name": "kitchen",
+    "capacity": 30,
+    "closing": 1110,
+    "description": "Keep six spaces for walk-ins. Offer the remaining kitchen capacity up to the requested quantity.",
+    "front_man": "steward",
+    "private_context": {
+      "downstream": [],
+      "upstream": []
+    },
+    "reserve": 6,
+    "contract": "second-shift/1"
+  },
+  "tools": [
+    {
+      "name": "steward",
+      "function": {
+        "description": "Keep six spaces for walk-ins. Offer the remaining kitchen capacity up to the requested quantity.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "quantity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Keep six spaces for walk-ins. Offer the remaining kitchen capacity up to the requested quantity.",
+      "tools": []
+    }
+  ]
+}

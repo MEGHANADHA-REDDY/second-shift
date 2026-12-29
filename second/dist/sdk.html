@@ -1,0 +1,26 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Second Shift · Receiver SDK</title><link rel=stylesheet href=style.css><style>main{max-width:760px;line-height:1.6;padding:30px 0}section{padding:24px;margin:22px 0}pre{overflow:auto;background:#eef3e7;padding:16px;border-radius:12px}h1{line-height:1.1}</style>
+<main><a href="/">← Second Shift</a><h1>Publish a pantry receiver</h1>
+<p>Share intake limits with a browser planner using a manifest and network definition. Add the JavaScript module for live, session-only offers. Apache-2.0, no dependencies.</p>
+<a class=outline href="receiver.zip" download>Download starter ↓</a> <a href="relay.js">Read module</a>
+<section><h2>1. Publish a snapshot</h2><p>Extract the starter to your HTTPS web root. Edit capacity and closing in intake.json. Closing uses minutes after midnight in the planner’s local time. Serve the manifest and graph with public GET and CORS. No private data belongs here.</p>
+<pre>agent-manifest.json
+intake.json
+index.html
+relay.js</pre>
+<p>In Agent network, enter https://your-host.example/intake to try the snapshot. The final segment identifies the network, not a file. Choose Willow or Eastside as its position on the sample map. The planner runs your front agent for each donation.</p></section>
+<section><h2>Receiver contract</h2>
+<p>Publish a single front agent with no tools. Its function requires an integer quantity. Set metadata.contract to second-shift/1, metadata.name to the network name, and metadata.front_man to the agent name. Offer up to capacity minus reserve, capped at the requested quantity. The optional reserve defaults to zero. Use integers from 0 to 999, with reserve no greater than capacity. Closing must be between 1 and 1440.</p>
+<p>The local adapter returns cap and close. In live mode, announce available capacity after deducting the reserve. The proposed count goes to the embedded receiver, which verifies its own limit. Match the host exactly, including any port. Update labels and presets if you change your policy.</p></section>
+<section><h2>2. Negotiate with your planner</h2><p>Set the exact approved parent origin in the receiver and declare its origin in the planner manifest and its network URL in links.json. Host your receiver in a separate origin. The planner can negotiate with two receivers at once.</p>
+<pre>import { receiver } from './relay.js'
+const link = receiver({
+  host: 'https://planner.example',
+  capacity: () =&gt; 18,
+  onEvent: ({type, units, offer}) =&gt; {
+    console.log(type, units, offer)
+  }
+})
+// After the available space changes
+link.announce()</pre>
+<p>The receiver announces capacity, answers a proposal with the smaller of the request and available space, then acknowledges the planned allocation. Messages carry a protocol version, type, request ID and pack count. Counts are integers from 0 to 999. Acknowledgment creates no booking.</p></section>
+<section><h2>3. Verify the boundary</h2><p>Check both origin and sender window. Reject unknown messages and stale replies. Never put keys in a manifest or message. The public sample is for planning. It has no shared inventory, identity verification or reservation system.</p><a href="source.zip">Download planner and tests ↓</a></section></main></html>

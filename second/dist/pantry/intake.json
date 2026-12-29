@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "name": "intake",
+    "capacity": 18,
+    "closing": 1080,
+    "description": "Return maximum accepted units and closing minute after midnight for a bakery delivery.",
+    "front_man": "receiver",
+    "private_context": {
+      "downstream": [],
+      "upstream": []
+    },
+    "contract": "second-shift/1"
+  },
+  "tools": [
+    {
+      "name": "receiver",
+      "function": {
+        "description": "Return maximum accepted units and closing minute after midnight for a bakery delivery.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "quantity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Return maximum accepted units and closing minute after midnight for a bakery delivery.",
+      "tools": []
+    }
+  ]
+}

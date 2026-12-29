@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "name": "rescue",
+    "description": "Plan a time feasible donation route using intake limits and travel minutes.",
+    "front_man": "dispatcher",
+    "private_context": {
+      "downstream": [],
+      "upstream": []
+    }
+  },
+  "tools": [
+    {
+      "name": "dispatcher",
+      "function": {
+        "description": "Plan a time feasible donation route using intake limits and travel minutes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "integer"
+            },
+            "minutes": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "quantity",
+            "minutes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Plan a time feasible donation route using intake limits and travel minutes. If packs remain, ask recovery whether an earlier departure improves the match.",
+      "tools": [
+        "intake",
+        "navigator",
+        "recovery"
+      ]
+    },
+    {
+      "name": "intake",
+      "function": {
+        "description": "Read the site snapshot and exclude closed locations.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Read the enabled sites. For each linked receiver in scope request an offer for the donation quantity. Return only verified limits and enabled local sites.",
+      "tools": [
+        "willow",
+        "eastside"
+      ]
+    },
+    {
+      "name": "navigator",
+      "function": {
+        "description": "Enumerate feasible stop sequences. Maximize units delivered then minimize time.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "stops": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "stops"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Enumerate feasible stop sequences. Maximize units delivered then minimize time.",
+      "tools": []
+    },
+    {
+      "name": "recovery",
+      "function": {
+        "description": "Find the latest earlier departure that maximizes matched packs under the same intake limits.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "stops": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "stops"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Find the latest earlier departure that maximizes matched packs under the same intake limits.",
+      "tools": []
+    }
+  ],
+  "link_slots": {
+    "willow": {},
+    "eastside": {}
+  }
+}

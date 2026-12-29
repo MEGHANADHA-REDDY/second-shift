@@ -1,0 +1,24 @@
+{
+  "networks": [
+    {
+      "name": "rescue",
+      "front_man": "dispatcher",
+      "hocon": "rescue.json"
+    }
+  ],
+  "llm_router": {
+    "base_url": "local",
+    "model": "bounded-route-search"
+  },
+  "allowed_peers": [
+    "https://willow-pantry-demo.congenialacorn32.chatgpt.site",
+    "https://eastside.invalid"
+  ],
+  "actions": {
+    "version": 1,
+    "module": "actions.js"
+  },
+  "deployment": {
+    "mode": "static"
+  }
+}

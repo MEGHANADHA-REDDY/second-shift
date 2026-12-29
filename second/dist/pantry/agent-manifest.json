@@ -1,0 +1,17 @@
+{
+  "networks": [
+    {
+      "name": "intake",
+      "front_man": "receiver",
+      "hocon": "intake.json"
+    }
+  ],
+  "llm_router": {
+    "base_url": "local",
+    "model": "capacity"
+  },
+  "allowed_peers": [],
+  "deployment": {
+    "mode": "static"
+  }
+}

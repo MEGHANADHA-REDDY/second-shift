@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "rescue": {
+      "willow": "https://willow-pantry-demo.congenialacorn32.chatgpt.site/intake",
+      "eastside": "https://eastside.invalid/kitchen"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Willow Pantry · Receiver</title>
+<style>
+*{box-sizing:border-box}body{background:#fff0d5;color:#49301a;font:15px Arial;margin:0}main{max-width:520px;margin:6vh auto;padding:24px}h1{font-size:26px;letter-spacing:-1px;margin:10px 0 6px}b{font:700 11px monospace;letter-spacing:1.5px}label{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px;font-weight:bold}output{font-size:20px}input{width:100%;accent-color:#99501c;cursor:pointer;margin:6px 0}button{font:inherit;color:inherit;border:1px solid #cbab7c;background:#fff9ed;border-radius:20px;padding:6px 12px;cursor:pointer}p{line-height:1.4}a{color:inherit}body.embed main{margin:0 auto;padding:18px}body.embed footer{display:none}#receipt{margin:12px 0 0;font-size:14px}
+</style>
+<main><b>RECEIVER / SIMULATION</b><h1>Willow Pantry</h1>Unloading closes at 6 PM
+<label for=cap>Available space <output id=count>18 packs</output></label><input id=cap type=range min=0 max=60 value=18>
+<div><button data-n=0>Close</button> <button data-n=18>18 packs</button> <button data-n=36>36 packs</button></div>
+<p id=receipt aria-live=polite>Session only. No bookings.</p>
+<footer><p>Open the planner and choose “Live receivers” to negotiate with this receiver. Changes here stay in this tab.</p><a href="https://second-shift-rescue.congenialacorn32.chatgpt.site">Open planner ↗</a> • <a href="agent-manifest.json">Manifest</a> • <a href="intake.json">Graph</a> • <a href="relay.js">SDK</a><p>Apache-2.0</p></footer></main>
+<script type=module>
+import {receiver} from './relay.js'
+if(parent!==window)document.body.className='embed'
+const cap=document.querySelector('#cap'),receipt=document.querySelector('#receipt')
+// Read our own published policy before accepting proposals.
+const response = await fetch("./intake.json",{credentials:"omit",redirect:"error",cache:"no-store"})
+if (!response.ok) throw Error("Receiver policy unavailable")
+const {capacity, reserve=0} = (await response.json()).metadata
+if (!Number.isInteger(capacity) || capacity < 0 || capacity > 999 ||
+    !Number.isInteger(reserve) || reserve < 0 || reserve > capacity) throw Error("Invalid receiver policy")
+cap.max = Math.max(Number(cap.max), capacity)
+cap.value = capacity
+document.querySelector("output").value = cap.value + " packs"
+const channel=receiver({host:"https://second-shift-rescue.congenialacorn32.chatgpt.site",capacity:()=>Math.max(0,+cap.value-reserve),onEvent:({type,units,offer})=>{
+receipt.textContent=type==='allocate'?units+' packs penciled in · No booking made.':'Requested '+units+' · Offering '+offer
+}})
+cap.oninput=()=>{document.querySelector('output').value=cap.value+' packs';channel.announce()}
+document.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{cap.value=btn.dataset.n;cap.oninput()})
+</script></html>
